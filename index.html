@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>METODO GRATIS — SCRIPTS TRADINGVIEW</title>
+  <style>
+    /* Reset */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:#000;color:#e6f1ff}
+
+    /* Matrix background canvas */
+    canvas#matrix{position:fixed;inset:0;z-index:0}
+
+    /* Central card */
+    .wrap{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem}
+    .card{backdrop-filter: blur(6px);background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.04);padding:2.2rem;border-radius:12px;max-width:920px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,0.7)}
+
+    /* Header */
+    .title{font-size:2.25rem;letter-spacing:1px;text-transform:uppercase;font-weight:800;margin-bottom:.4rem}
+    .bio{font-weight:800;text-transform:lowercase;margin-bottom:.6rem}
+    .subtitle{font-size:1.05rem;margin-bottom:1.25rem;opacity:.9}
+
+    /* Button */
+    .cta{display:inline-flex;align-items:center;gap:.6rem;background:#16a34a;color:#fff;padding:.8rem 1.2rem;border-radius:10px;font-weight:700;text-decoration:none;box-shadow:0 8px 24px rgba(22,163,74,0.18);transition:transform .12s ease}
+    .cta:active{transform:translateY(1px)}
+
+    /* Scripts area */
+    #scripts{margin-top:1.6rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+    .script-card{background:rgba(10,10,10,0.6);padding:1rem;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+    .script-card h4{font-size:1rem;margin-bottom:.5rem}
+    .script-card p{font-size:.9rem;opacity:.85;margin-bottom:.8rem}
+    .download{display:inline-block;padding:.6rem .9rem;border-radius:8px;background:#0ea5a1;color:#021; font-weight:700;text-decoration:none}
+
+    /* Footer small */
+    .small{font-size:.8rem;color:rgba(230,241,255,.55);margin-top:1rem}
+
+    /* Code block preview */
+    pre.codebox{background:#02120b;border-radius:8px;padding:10px;overflow:auto;color:#9fe6a0;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;font-size:.85rem}
+
+    /* Responsive adjustments */
+    @media (max-width:520px){.title{font-size:1.4rem}.card{padding:1rem}}
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+  <div class="wrap">
+    <div class="card">
+      <div class="title">METODO GRATIS</div>
+      <div class="bio">bio</div>
+      <div class="subtitle">robo de compra e venda gratuito — 3 scripts para TradingView. Baixe ou cole direto no editor do TradingView.</div>
+
+      <a class=\"cta\" href=\"https://bio.site/traderIA\" id=\"mainCta\" target=\"_blank\" rel=\"noopener\">GRATIS 💸</a>
+
+      <div id="scripts">
+        <div style="margin-top:1rem" class="grid">
+          <!-- Script 1 -->
+          <div class="script-card">
+            <h4>1) RSI + SMA (sinal simples)</h4>
+            <p>Indicador para copy &amp; paste: sinaliza compra e venda com RSI sobrecomprado/sobrevendido e confirmação por SMA.</p>
+            <pre class="codebox" id="preview1"></pre>
+            <div style="margin-top:.6rem">
+              <a class="download" id="dl1" download="rsi_sma.pine">Baixar .pine</a>
+            </div>
+          </div>
+
+          <!-- Script 2 -->
+          <div class="script-card">
+            <h4>2) Média Móvel — Crossover (entrada/saída)</h4>
+            <p>Script de crossover entre duas médias móveis (rápida + lenta) com alertas prontos.</p>
+            <pre class="codebox" id="preview2"></pre>
+            <div style="margin-top:.6rem">
+              <a class="download" id="dl2" download="ma_crossover.pine">Baixar .pine</a>
+            </div>
+          </div>
+
+          <!-- Script 3 -->
+          <div class="script-card">
+            <h4>3) MACD + Tendência (alertas)</h4>
+            <p>MACD simples com confirmação de tendência — bom para automações e alertas.</p>
+            <pre class="codebox" id="preview3"></pre>
+            <div style="margin-top:.6rem">
+              <a class="download" id="dl3" download="macd_trend.pine">Baixar .pine</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="small">Instruções rápidas: <strong>1)</strong> clique em "Baixar .pine" e abra no TradingView &gt; Pine Editor &gt; cola/salva; <strong>2)</strong> ou copie o código direto do bloco acima e cole no Pine Editor. Funciona em TradingView Web/App.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* Matrix rain effect (canvas) */
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    const chars = '01'; // estilo hacker simples
+    let fontSize = 14;
+    let columns;
+    function reset(){
+      canvas.width = W = innerWidth;
+      canvas.height = H = innerHeight;
+      fontSize = Math.max(10, Math.floor(W/120));
+      columns = Math.floor(W / fontSize);
+      drops = new Array(columns).fill(1);
+      ctx.font = fontSize + 'px monospace';
+    }
+    let drops = [];
+    window.addEventListener('resize', reset);
+    reset();
+    function draw(){
+      ctx.fillStyle = 'rgba(0,0,0,0.15)';
+      ctx.fillRect(0,0,W,H);
+      for(let i=0;i<drops.length;i++){
+        const text = chars.charAt(Math.floor(Math.random()*chars.length));
+        const x = i * fontSize;
+        const y = drops[i]*fontSize;
+        // glow
+        ctx.fillStyle = 'rgba(80,255,130,0.9)';
+        ctx.fillText(text, x, y);
+        drops[i]++;
+        if(drops[i]*fontSize > H && Math.random() > 0.975) drops[i]=0;
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    /* TradingView Pine Script examples */
+    const script1 = `// @version=5
+indicator("RSI + SMA - METODO GRATIS", overlay=true)
+len = input.int(14, "RSI Length")
+rsiSrc = input(close, "RSI Source")
+smaLen = input.int(50, "SMA Length")
+oversold = input.int(30, "Oversold")
+overbought = input.int(70, "Overbought")
+
+r = ta.rsi(rsiSrc, len)
+s = ta.sma(close, smaLen)
+plot(s, color=color.orange)
+
+buy = ta.crossover(r, oversold) and close > s
+sell = ta.crossunder(r, overbought) and close < s
+
+plotshape(buy, title="Buy", location=location.belowbar, color=color.green, style=shape.labelup, text="BUY")
+plotshape(sell, title="Sell", location=location.abovebar, color=color.red, style=shape.labeldown, text="SELL")
+
+alertcondition(buy, title="Buy Alert", message="RSI + SMA: BUY")
+alertcondition(sell, title="Sell Alert", message="RSI + SMA: SELL")`;
+
+    const script2 = `// @version=5
+indicator("MA Crossover - METODO GRATIS", overlay=true)
+fast = input.int(9, "Fast MA")
+slow = input.int(21, "Slow MA")
+src = input(close, "Source")
+fastMA = ta.sma(src, fast)
+slowMA = ta.sma(src, slow)
+plot(fastMA, title="Fast MA")
+plot(slowMA, title="Slow MA")
+
+long = ta.crossover(fastMA, slowMA)
+short = ta.crossunder(fastMA, slowMA)
+plotshape(long, location=location.belowbar, style=shape.labelup, text="LONG", color=color.green)
+plotshape(short, location=location.abovebar, style=shape.labeldown, text="SHORT", color=color.red)
+
+alertcondition(long, title="Long Alert", message="MA Crossover: LONG")
+alertcondition(short, title="Short Alert", message="MA Crossover: SHORT")`;
+
+    const script3 = `// @version=5
+indicator("MACD + Trend - METODO GRATIS", overlay=false)
+fast = input.int(12, "MACD Fast")
+slow = input.int(26, "MACD Slow")
+sig = input.int(9, "Signal")
+
+[macdLine, signalLine, hist] = ta.macd(close, fast, slow, sig)
+plot(macdLine, title="MACD Line")
+plot(signalLine, title="Signal Line")
+plot(hist, title="Histogram", style=plot.style_columns)
+
+trend = ta.sma(close, 50)
+bull = close > trend
+bear = close < trend
+
+buy = ta.crossover(macdLine, signalLine) and bull
+sell = ta.crossunder(macdLine, signalLine) and bear
+
+alertcondition(buy, title="MACD Buy", message="MACD + Trend: BUY")
+alertcondition(sell, title="MACD Sell", message="MACD + Trend: SELL")`;
+
+    // Put previews
+    document.getElementById('preview1').innerText = script1;
+    document.getElementById('preview2').innerText = script2;
+    document.getElementById('preview3').innerText = script3;
+
+    // Create download data URIs
+    function makeDownload(linkId, filename, content){
+      const blob = new Blob([content], {type: 'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.getElementById(linkId);
+      a.href = url;
+      a.setAttribute('download', filename);
+    }
+    makeDownload('dl1','rsi_sma.pine', script1);
+    makeDownload('dl2','ma_crossover.pine', script2);
+    makeDownload('dl3','macd_trend.pine', script3);
+
+    // CTA agora aponta diretamente para o link externo (aberto em nova aba). // nenhum comportamento de scroll necessário.
+    });
+
+  </script>
+</body>
+</html>
